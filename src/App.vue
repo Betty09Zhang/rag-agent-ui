@@ -31,7 +31,40 @@
 </template>
 
 <script setup>
-import { Document, House, Upload, Setting } from '@element-plus/icons-vue'
+// 在组件卸载时关闭连接
+import { onUnmounted, onMounted } from 'vue';
+
+onMounted(() => {
+  const evtSource = new EventSource("http://192.168.1.4:7080/sse/connect?userId=888&message=34uuuuuu545uuu");
+evtSource.addEventListener("open", (event) => {
+  console.log('建立连接：', event.data);
+});
+
+evtSource.addEventListener("error", (event) => {
+  console.log('连接错误：', event);
+  if (event.target.readyState === EventSource.CLOSED) {
+    console.log('连接已关闭');
+  }
+});
+
+// 监听所有事件类型
+evtSource.onmessage = (event) => {
+  console.log('收到消息(onmessage)：', event.data);
+};
+
+// 监听自定义事件
+evtSource.addEventListener("message", (event) => {
+  debugger
+  console.log('收到消息：', event.data);
+});
+});
+
+
+onUnmounted(() => {
+  if (evtSource) {
+    evtSource.close();
+  }
+});
 </script>
 
 <style scoped lang="scss">
